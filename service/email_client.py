@@ -64,7 +64,8 @@ def _smtp_send(to: str, subject: str, body_text: str, body_html: str) -> bool:
                 smtp.ehlo()
             if settings.SMTP_USERNAME:
                 smtp.login(settings.SMTP_USERNAME, settings.SMTP_PASSWORD)
-            smtp.sendmail(settings.EMAIL_FROM, [to], msg.as_bytes())
+            # smtplib does not convert bare LF in bytes; strict servers then see one over-long line
+            smtp.sendmail(settings.EMAIL_FROM, [to], msg.as_bytes(policy=msg.policy.clone(linesep="\r\n")))
 
         logger.info("[smtp] sent %r to %s", subject, to)
         return True

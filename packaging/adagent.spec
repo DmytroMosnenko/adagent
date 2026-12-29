@@ -171,7 +171,14 @@ if [ $1 -eq 0 ]; then
     systemctl disable adagent-concurrency-broker.service 2>/dev/null || true
     systemctl stop    adagent-ssl_all_certs_renew.timer 2>/dev/null || true
     systemctl disable adagent-ssl_all_certs_renew.timer 2>/dev/null || true
+    systemctl stop    adagent-funnel-report.timer 2>/dev/null || true
+    systemctl disable adagent-funnel-report.timer 2>/dev/null || true
 fi
+
+# ── Post-uninstall ────────────────────────────────────────────────────────────
+%postun
+# Make systemd forget removed (or replaced) unit files
+systemctl daemon-reload 2>/dev/null || true
 
 # ── Changelog ─────────────────────────────────────────────────────────────────
 %changelog
